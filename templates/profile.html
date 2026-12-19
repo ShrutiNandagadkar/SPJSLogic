@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPJSLogic – Astronomy Explorer | Profile</title>
+
+  <!-- Bootstrap 5 + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --glass: rgba(10, 30, 70, 0.45);
+      --glass-dark: rgba(5, 18, 50, 0.65);
+      --glass-border: rgba(120, 220, 255, 0.45);
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 8% 25%, rgba(34, 211, 238, 0.35), transparent 45%),
+        radial-gradient(ellipse at 95% 70%, rgba(245, 158, 11, 0.22), transparent 40%),
+        radial-gradient(ellipse at 50% 50%, #0b2a6b 0%, #050b25 70%, #02040f 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      padding-bottom: 110px;
+    }
+
+    /* Stars */
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle 3s infinite ease-in-out; }
+    @keyframes twinkle { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+
+    /* Decorative planets */
+    .bg-planet { position: fixed; border-radius: 50%; z-index: 0; pointer-events: none; }
+    .bg-planet.left {
+      width: 80px; height: 80px; top: 8%; left: 2%;
+      background: radial-gradient(circle at 35% 35%, #4fd1c5, #1e6091 60%, #0a2540);
+      box-shadow: 0 0 25px rgba(79, 209, 197, .6);
+    }
+    .bg-planet.right {
+      width: 70px; height: 70px; bottom: 4%; right: 3%;
+      background: radial-gradient(circle at 35% 35%, #60a5fa, #1e40af 60%, #0a1a40);
+      box-shadow: 0 0 25px rgba(96, 165, 250, .6);
+    }
+
+    /* App shell */
+    .app-shell {
+      position: relative; z-index: 1;
+      max-width: 900px; margin: 20px auto; padding: 22px 28px 26px;
+      background: var(--glass);
+      border: 2px solid var(--glass-border);
+      border-radius: 36px;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 40px rgba(34, 211, 238, .35), inset 0 0 30px rgba(34, 211, 238, .12);
+    }
+
+    /* Header */
+    .icon-circle {
+      width: 68px; height: 68px; border-radius: 50%; flex: none;
+      display: grid; place-items: center; position: relative;
+      background: var(--glass-dark); border: 2px solid var(--glass-border);
+      box-shadow: 0 0 14px rgba(34, 211, 238, .5);
+      color: #fff; font-size: 1.8rem; cursor: pointer; text-decoration: none; transition: .2s;
+    }
+    .icon-circle:hover { color: #fff; box-shadow: 0 0 24px rgba(34, 211, 238, .95); }
+    .avatar {
+      width: 68px; height: 68px; border-radius: 50%; flex: none; position: relative;
+      border: 3px solid var(--cyan); box-shadow: 0 0 16px rgba(34, 211, 238, .7);
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      display: grid; place-items: center; font-size: 1.8rem; font-weight: 700;
+    }
+    .avatar .dot {
+      position: absolute; bottom: 2px; right: 2px; width: 15px; height: 15px; border-radius: 50%;
+      background: #f59e0b; border: 2px solid #0b2a6b;
+    }
+    .brand-mini { text-align: center; }
+    .brand-mini .name { font-size: 2rem; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+    .brand-mini .name span {
+      background: linear-gradient(90deg, #4ade80, #22d3ee, #3b82f6);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .brand-mini .logo {
+      font-size: 2.4rem; font-weight: 900; font-style: italic; margin-right: 8px;
+      background: linear-gradient(135deg, #67e8f9, #3b82f6);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 10px rgba(34, 211, 238, .8));
+    }
+    .brand-mini .tag { display: flex; align-items: center; gap: 8px; font-size: .95rem; color: #e0f2fe; }
+    .brand-mini .tag::before, .brand-mini .tag::after { content: ""; flex: 1; height: 1px; background: var(--cyan); opacity: .6; }
+
+    /* Glass panel */
+    .panel-glass {
+      background: linear-gradient(180deg, rgba(5, 15, 50, .55), rgba(2, 8, 30, .85));
+      border: 2px solid var(--glass-border); border-radius: 22px;
+      box-shadow: inset 0 0 20px rgba(34, 211, 238, .12), 0 0 12px rgba(34, 211, 238, .2);
+    }
+
+    /* Profile hero */
+    .profile-hero {
+      position: relative; overflow: hidden; margin-bottom: 16px; padding: 30px 30px;
+      display: flex; align-items: center; gap: 34px; min-height: 270px;
+      border: 2px solid var(--glass-border); border-radius: 26px;
+      background:
+        radial-gradient(circle at 70% 40%, rgba(59, 130, 246, .3), transparent 55%),
+        linear-gradient(180deg, #050d2e 0%, #0a1f5c 65%, #06143a 100%);
+      box-shadow: inset 0 0 30px rgba(34, 211, 238, .2), 0 0 20px rgba(34, 211, 238, .3);
+    }
+    .big-avatar {
+      position: relative; flex: none; width: 230px; height: 230px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 7rem; font-weight: 800;
+      border: 6px solid #38bdf8; box-shadow: 0 0 34px rgba(34, 211, 238, .9), inset 0 0 24px rgba(34, 211, 238, .5);
+      background: radial-gradient(circle at 35% 30%, #fbbf77, #c2410c 70%, #7c2d12);
+    }
+    .big-avatar::before {
+      content: ""; position: absolute; inset: -16px; border-radius: 50%;
+      border: 2px solid rgba(34, 211, 238, .55);
+    }
+    .big-avatar .status {
+      position: absolute; right: 12px; bottom: 16px; width: 34px; height: 34px; border-radius: 50%;
+      background: #f97316; border: 3px solid #0b2a6b; box-shadow: 0 0 14px rgba(249, 115, 22, .9);
+    }
+    .profile-info { position: relative; z-index: 2; min-width: 0; }
+    .profile-info h1 {
+      font-size: 4.6rem; font-weight: 800; line-height: 1; margin: 0 0 12px;
+      background: linear-gradient(180deg, #ffffff, #7dd3fc);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.7));
+    }
+    .email-line { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-weight: 500; margin-bottom: 14px; }
+    .email-line i { color: #7dd3fc; font-size: 1.8rem; }
+    .level-pill {
+      display: inline-flex; align-items: center; gap: 12px; padding: 6px 26px;
+      font-size: 1.35rem; font-weight: 600; color: #e0f2fe;
+      background: rgba(5, 18, 50, .75); border: 2px solid var(--glass-border); border-radius: 30px;
+      box-shadow: 0 0 14px rgba(34, 211, 238, .4);
+    }
+    .level-pill i { color: #60a5fa; }
+    .xp-bar { margin-top: 14px; width: 260px; max-width: 100%; height: 10px; border-radius: 10px; background: rgba(120, 180, 255, .2); overflow: hidden; }
+    .xp-bar span { display: block; height: 100%; width: 70%; border-radius: 10px;
+      background: linear-gradient(90deg, #22d3ee, #3b82f6); box-shadow: 0 0 12px var(--cyan); }
+
+    .hero-helmet { position: absolute; right: 7%; top: 28px; font-size: 3.4rem; filter: drop-shadow(0 0 14px rgba(96, 165, 250, .8)); animation: float 5s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-10px) rotate(6deg); } }
+    .hero-saturn {
+      position: absolute; right: 6%; bottom: 34px; width: 62px; height: 62px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fde68a, #c2831f 70%);
+      box-shadow: 0 0 20px rgba(251, 191, 36, .7);
+    }
+    .hero-saturn::after {
+      content: ""; position: absolute; left: -45%; top: 38%; width: 190%; height: 26%;
+      border: 4px solid rgba(251, 191, 36, .85); border-radius: 50%; transform: rotate(-15deg);
+    }
+    .sparkle { position: absolute; color: #fbbf24; text-shadow: 0 0 12px #fbbf24; }
+
+    /* Stat cards */
+    .stat-card {
+      height: 100%; text-align: center; padding: 18px 10px 14px; cursor: pointer; transition: .25s;
+    }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: 0 0 26px rgba(34, 211, 238, .7); }
+    .stat-card .ic {
+      width: 72px; height: 72px; margin: 0 auto 6px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 2.1rem; color: #7dd3fc; border: 2px solid var(--glass-border);
+      background: rgba(34, 211, 238, .12); box-shadow: 0 0 16px rgba(34, 211, 238, .5);
+    }
+    .stat-card .num { font-size: 3rem; font-weight: 800; line-height: 1; }
+    .stat-card .lbl { color: #bfe3ff; font-size: 1.2rem; font-weight: 500; }
+
+    /* Menu list */
+    .menu-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .menu-item {
+      display: flex; align-items: center; gap: 22px; padding: 4px 22px 4px 6px;
+      color: #fff; text-decoration: none; font-size: 1.5rem; font-weight: 700;
+      background: linear-gradient(180deg, rgba(5, 15, 50, .55), rgba(2, 8, 30, .85));
+      border: 2px solid var(--glass-border); border-radius: 40px;
+      box-shadow: inset 0 0 14px rgba(34, 211, 238, .12);
+      transition: .2s;
+    }
+    .menu-item:hover { color: #fff; transform: translateX(4px); box-shadow: 0 0 22px rgba(34, 211, 238, .7); }
+    .menu-item .mi {
+      width: 54px; height: 54px; flex: none; border-radius: 50%; display: grid; place-items: center;
+      font-size: 1.5rem; color: #9fd4ff; border: 2px solid var(--glass-border);
+      background: rgba(34, 211, 238, .14); box-shadow: 0 0 12px rgba(34, 211, 238, .4);
+    }
+    .menu-item .label { flex: 1; }
+    .menu-item .chev { color: #7dd3fc; font-size: 1.6rem; }
+    .menu-item .notif-dot { width: 12px; height: 12px; border-radius: 50%; background: #22d3ee; box-shadow: 0 0 12px #22d3ee; margin-right: -8px; }
+
+    /* Logout */
+    .btn-logout {
+      width: min(740px, 100%); margin: 18px auto 14px; display: flex; align-items: center; justify-content: center; position: relative;
+      padding: 12px 80px; font-size: 2rem; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(180deg, rgba(239, 68, 68, .55), rgba(127, 29, 29, .8));
+      border: 2px solid rgba(252, 165, 165, .6); border-radius: 50px;
+      box-shadow: 0 0 24px rgba(239, 68, 68, .6), inset 0 2px 10px rgba(255, 255, 255, .2);
+      transition: .2s;
+    }
+    .btn-logout:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(239, 68, 68, .95); }
+    .btn-logout .lo-ic {
+      position: absolute; left: 8px; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 1.7rem; color: #fecaca; border: 2px solid rgba(252, 165, 165, .7); background: rgba(127, 29, 29, .6);
+    }
+
+    .btn-back-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 14px; width: min(420px, 100%);
+      padding: 8px 18px; color: #fff; font-weight: 700; font-size: 1.5rem; text-decoration: none;
+      background: var(--glass-dark); border: 2px solid var(--glass-border); border-radius: 40px;
+      box-shadow: 0 0 14px rgba(34, 211, 238, .4); transition: .2s;
+    }
+    .btn-back-pill .c {
+      width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+      border: 2px solid var(--glass-border); font-size: 1.3rem;
+    }
+    .btn-back-pill:hover { color: #fff; box-shadow: 0 0 24px rgba(34, 211, 238, .85); }
+
+    /* Modal (dark glass) */
+    .modal-content {
+      background: rgba(6, 20, 56, .96); color: #fff; border: 2px solid var(--glass-border); border-radius: 24px;
+      box-shadow: 0 0 40px rgba(34, 211, 238, .5);
+    }
+    .modal-header, .modal-footer { border-color: rgba(120, 220, 255, .25); }
+    .modal .form-control {
+      background: rgba(5, 18, 50, .8); color: #fff; border: 2px solid var(--glass-border); border-radius: 14px;
+    }
+    .modal .form-control:focus { background: rgba(5, 18, 50, .9); color: #fff; border-color: var(--cyan); box-shadow: 0 0 14px rgba(34, 211, 238, .6); }
+    .modal label { color: var(--cyan); font-weight: 600; }
+    .modal .form-check-input:checked { background-color: var(--cyan); border-color: var(--cyan); }
+    .btn-glow {
+      color: #fff; font-weight: 700; padding: 8px 28px; border-radius: 30px; border: 2px solid var(--glass-border);
+      background: linear-gradient(180deg, rgba(34, 211, 238, .5), rgba(30, 64, 175, .75));
+      box-shadow: 0 0 16px rgba(34, 211, 238, .6);
+    }
+    .btn-glow:hover { color: #fff; box-shadow: 0 0 26px rgba(34, 211, 238, .95); }
+    .btn-danger-glow {
+      color: #fff; font-weight: 700; padding: 8px 28px; border-radius: 30px; border: 2px solid rgba(252, 165, 165, .6);
+      background: linear-gradient(180deg, rgba(239, 68, 68, .6), rgba(127, 29, 29, .85));
+      box-shadow: 0 0 16px rgba(239, 68, 68, .6);
+    }
+    .btn-danger-glow:hover { color: #fff; box-shadow: 0 0 26px rgba(239, 68, 68, .95); }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); z-index: 2000;
+      padding: 10px 26px; border-radius: 30px; font-weight: 600;
+      background: rgba(6, 20, 56, .95); border: 2px solid var(--cyan); box-shadow: 0 0 22px rgba(34, 211, 238, .8);
+      transition: transform .35s;
+    }
+    .toast-msg.show { transform: translateX(-50%) translateY(0); }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20;
+      width: min(860px, calc(100% - 24px));
+      display: flex; justify-content: space-around; padding: 10px 8px;
+      background: rgba(6, 20, 56, .88); border: 2px solid var(--glass-border); border-radius: 36px;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 30px rgba(34, 211, 238, .4);
+    }
+    .bottom-nav a {
+      text-decoration: none; color: #7fb4e6; text-align: center; font-weight: 600; padding: 4px 14px; position: relative; transition: .2s;
+    }
+    .bottom-nav a i { display: block; font-size: 1.8rem; line-height: 1.2; }
+    .bottom-nav a:hover { color: #fff; }
+    .bottom-nav a.active { color: var(--cyan); text-shadow: 0 0 12px rgba(34, 211, 238, .9); }
+    .bottom-nav a.active::after {
+      content: ""; position: absolute; left: 15%; right: 15%; bottom: -2px; height: 3px; border-radius: 3px;
+      background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
+    }
+
+    @media (max-width: 767px) {
+      .app-shell { margin: 10px; padding: 16px; border-radius: 26px; }
+      .icon-circle, .avatar { width: 52px; height: 52px; font-size: 1.4rem; }
+      .profile-hero { flex-direction: column; text-align: center; gap: 18px; padding: 22px 14px; }
+      .big-avatar { width: 150px; height: 150px; font-size: 4.4rem; }
+      .profile-info h1 { font-size: 3rem; }
+      .email-line { font-size: 1.1rem; justify-content: center; }
+      .level-pill { font-size: 1.05rem; padding: 4px 18px; }
+      .xp-bar { margin-left: auto; margin-right: auto; }
+      .hero-helmet, .hero-saturn { opacity: .5; }
+      .stat-card .ic { width: 52px; height: 52px; font-size: 1.5rem; }
+      .stat-card .num { font-size: 2rem; }
+      .stat-card .lbl { font-size: .9rem; }
+      .menu-item { font-size: 1.2rem; gap: 14px; }
+      .menu-item .mi { width: 44px; height: 44px; font-size: 1.2rem; }
+      .btn-logout { font-size: 1.5rem; padding: 10px 60px; }
+      .bottom-nav a { padding: 4px 6px; font-size: .8rem; }
+      .bottom-nav a i { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background layers -->
+  <div id="stars"></div>
+  <div class="bg-planet left"></div>
+  <div class="bg-planet right"></div>
+  <div class="toast-msg" id="toast"></div>
+
+  <main class="app-shell">
+
+    <!-- Header -->
+    <header class="d-flex align-items-center justify-content-between mb-3">
+      <a href="#" class="icon-circle" title="Back"><i class="bi bi-chevron-left"></i></a>
+      <div class="brand-mini">
+        <div><span class="logo">S</span><span class="name">SPJS<span>Logic</span></span></div>
+        <div class="tag">Astronomy Explorer</div>
+      </div>
+      <div class="avatar" id="miniAvatar">S<span class="dot"></span></div>
+    </header>
+
+    <!-- Profile hero -->
+    <section class="profile-hero">
+      <i class="bi bi-stars sparkle" style="right:12%; top:16px; font-size:1.6rem;"></i>
+      <i class="bi bi-stars sparkle" style="left:58%; top:52%; font-size:1.3rem;"></i>
+      <div class="hero-helmet">🧑‍🚀</div>
+      <div class="hero-saturn"></div>
+
+      <div class="big-avatar" id="bigAvatar">S<span class="status"></span></div>
+
+      <div class="profile-info">
+        <h1 id="profName">Shruti</h1>
+        <div class="email-line"><i class="bi bi-envelope-fill"></i> <span id="profEmail">shruti@gmail.com</span></div>
+        <div class="level-pill"><i class="bi bi-star-fill"></i> Level: Cosmic Explorer</div>
+        <div class="xp-bar"><span></span></div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="row g-3">
+      <div class="col-4">
+        <div class="stat-card panel-glass">
+          <div class="ic"><i class="bi bi-binoculars-fill"></i></div>
+          <div class="num">24</div>
+          <div class="lbl">Events Viewed</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="stat-card panel-glass">
+          <div class="ic"><i class="bi bi-bell-fill"></i></div>
+          <div class="num">3</div>
+          <div class="lbl">Reminders</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="stat-card panel-glass">
+          <div class="ic"><i class="bi bi-heart-fill"></i></div>
+          <div class="num">8</div>
+          <div class="lbl">Favorites</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu -->
+    <nav class="menu-list">
+      <a href="#" class="menu-item" data-bs-toggle="modal" data-bs-target="#editModal">
+        <span class="mi"><i class="bi bi-person-fill"></i></span><span class="label">Edit Profile</span><i class="bi bi-chevron-right chev"></i>
+      </a>
+      <a href="#" class="menu-item" data-go="favorites.html">
+        <span class="mi"><i class="bi bi-heart-fill"></i></span><span class="label">My Favorites</span><i class="bi bi-chevron-right chev"></i>
+      </a>
+      <a href="#" class="menu-item" data-go="reminders.html">
+        <span class="mi"><i class="bi bi-bell-fill"></i></span><span class="label">My Reminders</span><i class="bi bi-chevron-right chev"></i>
+      </a>
+      <a href="#" class="menu-item" data-bs-toggle="modal" data-bs-target="#notifModal">
+        <span class="mi"><i class="bi bi-bell-fill"></i></span><span class="label">Notifications</span><span class="notif-dot" id="notifDot"></span><i class="bi bi-chevron-right chev"></i>
+      </a>
+      <a href="#" class="menu-item" data-go="about.html">
+        <span class="mi"><i class="bi bi-info-lg"></i></span><span class="label">About SPJSLogic</span><i class="bi bi-chevron-right chev"></i>
+      </a>
+      <a href="#" class="menu-item" data-go="help.html">
+        <span class="mi"><i class="bi bi-headset"></i></span><span class="label">Help &amp; Support</span><i class="bi bi-chevron-right chev"></i>
+      </a>
+    </nav>
+
+    <!-- Log out -->
+    <button type="button" class="btn-logout" data-bs-toggle="modal" data-bs-target="#logoutModal">
+      <span class="lo-ic"><i class="bi bi-box-arrow-right"></i></span> Log Out
+    </button>
+
+    <div class="text-center">
+      <a href="#" class="btn-back-pill"><span class="c"><i class="bi bi-arrow-left"></i></span> Back</a>
+    </div>
+  </main>
+
+  <!-- Edit profile modal -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-person-fill me-2" style="color:var(--cyan)"></i>Edit Profile</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="editName" class="form-label">Name</label>
+            <input type="text" class="form-control" id="editName" value="Shruti">
+          </div>
+          <div>
+            <label for="editEmail" class="form-label">Email</label>
+            <input type="email" class="form-control" id="editEmail" value="shruti@gmail.com">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-glow" id="saveProfile">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications modal -->
+  <div class="modal fade" id="notifModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-bell-fill me-2" style="color:var(--cyan)"></i>Notifications</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-check form-switch fs-5 mb-3">
+            <input class="form-check-input" type="checkbox" id="nEvents" checked>
+            <label class="form-check-label" for="nEvents">Upcoming event alerts</label>
+          </div>
+          <div class="form-check form-switch fs-5 mb-3">
+            <input class="form-check-input" type="checkbox" id="nReminders" checked>
+            <label class="form-check-label" for="nReminders">Reminder notifications</label>
+          </div>
+          <div class="form-check form-switch fs-5">
+            <input class="form-check-input" type="checkbox" id="nNews">
+            <label class="form-check-label" for="nNews">Astronomy news</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-glow" data-bs-dismiss="modal" id="saveNotif">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout modal -->
+  <div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content text-center">
+        <div class="modal-body p-4">
+          <i class="bi bi-box-arrow-right" style="font-size:2.6rem;color:#fca5a5"></i>
+          <h5 class="mt-2">Log out of SPJSLogic?</h5>
+          <p class="mb-0" style="color:#bfe3ff">You can log back in anytime.</p>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn-glow" data-bs-dismiss="modal">Stay</button>
+          <button type="button" class="btn-danger-glow" id="confirmLogout">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav" id="bottomNav">
+    <a href="#"><i class="bi bi-house-fill"></i>Home</a>
+    <a href="#"><i class="bi bi-calendar-event"></i>Events</a>
+    <a href="#"><i class="bi bi-calendar3"></i>Calendar</a>
+    <a href="#"><i class="bi bi-heart-fill"></i>Favorites</a>
+    <a href="#" class="active"><i class="bi bi-person-fill"></i>Profile</a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Twinkling stars
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 140; i++) {
+      const s = document.createElement('div');
+      const size = Math.random() * 2.5 + 0.5;
+      s.className = 'star';
+      s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;`;
+      starsEl.appendChild(s);
+    }
+
+    // Toast helper
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    // Menu links that go to other pages (replace with your real URLs)
+    document.querySelectorAll('.menu-item[data-go]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        showToast('Opening ' + link.querySelector('.label').textContent + '…');
+        // window.location.href = link.dataset.go;
+      });
+    });
+
+    // Edit profile
+    document.getElementById('saveProfile').addEventListener('click', () => {
+      const name = document.getElementById('editName').value.trim();
+      const email = document.getElementById('editEmail').value.trim();
+      if (!name || !email) { showToast('Please fill in both fields'); return; }
+      document.getElementById('profName').textContent = name;
+      document.getElementById('profEmail').textContent = email;
+      const initial = name.charAt(0).toUpperCase();
+      document.getElementById('bigAvatar').firstChild.textContent = initial;
+      document.getElementById('miniAvatar').firstChild.textContent = initial;
+      bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+      showToast('Profile updated');
+    });
+
+    // Notifications: clear the dot once the panel is viewed
+    document.getElementById('notifModal').addEventListener('shown.bs.modal', () => {
+      document.getElementById('notifDot').style.display = 'none';
+    });
+    document.getElementById('saveNotif').addEventListener('click', () => showToast('Notification settings saved'));
+
+    // Log out
+    document.getElementById('confirmLogout').addEventListener('click', () => {
+      bootstrap.Modal.getInstance(document.getElementById('logoutModal')).hide();
+      showToast('Logged out');
+      // setTimeout(() => window.location.href = 'login.html', 800);
+    });
+
+    // Bottom nav active state
+    document.querySelectorAll('#bottomNav a').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelectorAll('#bottomNav a').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
