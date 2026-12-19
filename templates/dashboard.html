@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPJSLogic – Astronomy Explorer | Dashboard</title>
+
+  <!-- Bootstrap 5 + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --glass: rgba(10, 30, 70, 0.45);
+      --glass-dark: rgba(5, 18, 50, 0.65);
+      --glass-border: rgba(120, 220, 255, 0.45);
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 10% 25%, rgba(34, 211, 238, 0.35), transparent 45%),
+        radial-gradient(ellipse at 95% 70%, rgba(245, 158, 11, 0.22), transparent 40%),
+        radial-gradient(ellipse at 50% 50%, #0b2a6b 0%, #050b25 70%, #02040f 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      padding-bottom: 110px;
+    }
+
+    /* Stars */
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle 3s infinite ease-in-out; }
+    @keyframes twinkle { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+
+    /* Decorative planets */
+    .bg-planet { position: fixed; border-radius: 50%; z-index: 0; pointer-events: none; }
+    .bg-planet.left {
+      width: 80px; height: 80px; top: 8%; left: 2%;
+      background: radial-gradient(circle at 35% 35%, #4fd1c5, #1e6091 60%, #0a2540);
+      box-shadow: 0 0 25px rgba(79, 209, 197, .6);
+    }
+    .bg-planet.right {
+      width: 70px; height: 70px; bottom: 4%; right: 3%;
+      background: radial-gradient(circle at 35% 35%, #60a5fa, #1e40af 60%, #0a1a40);
+      box-shadow: 0 0 25px rgba(96, 165, 250, .6);
+    }
+
+    /* App container */
+    .app-shell {
+      position: relative; z-index: 1;
+      max-width: 1000px; margin: 20px auto; padding: 22px 26px;
+      background: var(--glass);
+      border: 2px solid var(--glass-border);
+      border-radius: 36px;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 40px rgba(34, 211, 238, .35), inset 0 0 30px rgba(34, 211, 238, .12);
+    }
+
+    /* Header */
+    .avatar {
+      width: 74px; height: 74px; border-radius: 50%; flex: none; position: relative;
+      border: 3px solid var(--cyan);
+      box-shadow: 0 0 16px rgba(34, 211, 238, .7);
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      display: grid; place-items: center; font-size: 2rem; font-weight: 700;
+    }
+    .avatar .dot {
+      position: absolute; bottom: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%;
+      background: #f59e0b; border: 2px solid #0b2a6b;
+    }
+    .hello { font-size: 1.8rem; font-weight: 800; line-height: 1.1; margin: 0; }
+    .hello-sub { color: var(--cyan); font-weight: 500; }
+
+    .brand-mini { text-align: center; }
+    .brand-mini .name { font-size: 2rem; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+    .brand-mini .name span {
+      background: linear-gradient(90deg, #4ade80, #22d3ee, #3b82f6);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .brand-mini .logo {
+      font-size: 2.4rem; font-weight: 900; font-style: italic; margin-right: 8px;
+      background: linear-gradient(135deg, #67e8f9, #3b82f6);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 10px rgba(34, 211, 238, .8));
+    }
+    .brand-mini .tag { display: flex; align-items: center; gap: 8px; font-size: .95rem; color: #e0f2fe; }
+    .brand-mini .tag::before, .brand-mini .tag::after { content: ""; flex: 1; height: 1px; background: var(--cyan); opacity: .6; }
+
+    .icon-circle {
+      width: 64px; height: 64px; border-radius: 50%; flex: none;
+      display: grid; place-items: center; position: relative;
+      background: var(--glass-dark); border: 2px solid var(--glass-border);
+      box-shadow: 0 0 14px rgba(34, 211, 238, .4);
+      color: #fff; font-size: 1.6rem; cursor: pointer; transition: .2s;
+    }
+    .icon-circle:hover { box-shadow: 0 0 22px rgba(34, 211, 238, .9); }
+    .icon-circle .badge-dot {
+      position: absolute; top: 8px; right: 10px; width: 14px; height: 14px; border-radius: 50%; background: #ef4444;
+      border: 2px solid #0b2a6b;
+    }
+
+    /* Search */
+    .search-wrap {
+      flex: 1; display: flex; align-items: center; gap: 12px;
+      padding: 6px 20px 6px 6px;
+      background: var(--glass-dark); border: 2px solid var(--glass-border); border-radius: 40px;
+      box-shadow: inset 0 0 14px rgba(34, 211, 238, .15);
+    }
+    .search-wrap:focus-within { border-color: var(--cyan); box-shadow: 0 0 18px rgba(34, 211, 238, .6); }
+    .search-wrap .s-icon {
+      width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem;
+      background: rgba(34, 211, 238, .15); border: 2px solid var(--glass-border);
+    }
+    .search-wrap input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #fff; font-size: 1.2rem; }
+    .search-wrap input::placeholder { color: #7fb4e6; }
+
+    /* Hero */
+    .hero {
+      position: relative; overflow: hidden; min-height: 340px;
+      padding: 28px 32px;
+      border: 2px solid var(--glass-border); border-radius: 28px;
+      background:
+        radial-gradient(circle at 75% 40%, rgba(59, 130, 246, .35), transparent 55%),
+        linear-gradient(160deg, rgba(5, 15, 50, .85), rgba(8, 25, 70, .75));
+      box-shadow: inset 0 0 30px rgba(34, 211, 238, .15), 0 0 20px rgba(34, 211, 238, .25);
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 14px; border-radius: 20px; font-weight: 700; font-size: .85rem; letter-spacing: .5px;
+      background: rgba(34, 211, 238, .12); border: 1.5px solid var(--glass-border); color: #e0f2fe;
+    }
+    .hero h2 { font-size: 3.6rem; font-weight: 800; margin: 12px 0 4px; text-shadow: 0 4px 16px rgba(0,0,0,.6); }
+    .hero h2 span { color: var(--cyan); }
+    .hero p.lead { font-weight: 600; font-size: 1.2rem; }
+    .stats { display: inline-flex; flex-wrap: wrap; border: 1.5px solid var(--glass-border); border-radius: 30px; background: rgba(5, 18, 50, .6); overflow: hidden; }
+    .stats div { padding: 6px 16px; font-size: .95rem; border-right: 1px solid var(--glass-border); }
+    .stats div:last-child { border-right: 0; }
+    .stats i { color: var(--cyan); margin-right: 6px; }
+
+    .btn-view {
+      display: inline-flex; align-items: center; gap: 14px; margin-top: 18px;
+      padding: 8px 10px 8px 28px; font-size: 1.4rem; font-weight: 700; color: #fff;
+      background: linear-gradient(180deg, rgba(34, 211, 238, .5), rgba(30, 64, 175, .75));
+      border: 2px solid var(--glass-border); border-radius: 50px;
+      box-shadow: 0 0 20px rgba(34, 211, 238, .55), inset 0 2px 8px rgba(255, 255, 255, .25);
+      transition: .2s;
+    }
+    .btn-view:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 0 30px rgba(34, 211, 238, .9); }
+    .btn-view .arrow { width: 44px; height: 44px; border-radius: 50%; background: #e0f7ff; color: #0891b2; display: grid; place-items: center; }
+
+    /* Hero art */
+    .hero-art { position: absolute; right: 0; top: 0; bottom: 0; width: 48%; pointer-events: none; }
+    .hero-saturn {
+      position: absolute; right: 60px; top: 40px; width: 150px; height: 150px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fbbf77, #c2631f 65%, #7a3410);
+      box-shadow: 0 0 30px rgba(251, 146, 60, .6);
+    }
+    .hero-saturn::after {
+      content: ""; position: absolute; left: -40%; top: 38%; width: 180%; height: 26%;
+      border: 6px solid rgba(251, 191, 36, .85); border-radius: 50%; transform: rotate(-18deg);
+      box-shadow: 0 0 16px rgba(251, 191, 36, .8);
+    }
+    .hero-earth {
+      position: absolute; right: 190px; bottom: 60px; width: 90px; height: 90px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #60a5fa, #1e40af 60%, #0a1a40);
+      box-shadow: 0 0 22px rgba(96, 165, 250, .6);
+    }
+    .hero-moon {
+      position: absolute; right: 120px; bottom: 14px; width: 40px; height: 40px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, #d9d9a0);
+      box-shadow: 0 0 20px rgba(255, 255, 200, .9);
+    }
+    .hero-astro {
+      position: absolute; right: 190px; top: 30px; font-size: 5.5rem;
+      animation: float 4s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(255,255,255,.5));
+    }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-14px) rotate(6deg); } }
+    .trees { position: absolute; right: 0; bottom: 0; font-size: 3rem; color: #02130f; opacity: .9; letter-spacing: -8px; }
+
+    /* Section title */
+    .section-title { font-size: 1.7rem; font-weight: 800; margin: 0; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+    .see-all { color: var(--cyan); font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+    .see-all:hover { text-decoration: underline; color: var(--cyan); }
+
+    /* Event cards */
+    .event-card {
+      position: relative; height: 100%; min-height: 330px; overflow: hidden;
+      border: 2px solid var(--glass-border); border-radius: 24px;
+      background: linear-gradient(180deg, rgba(5, 15, 50, .5), rgba(2, 8, 30, .9));
+      box-shadow: inset 0 0 20px rgba(34, 211, 238, .12), 0 0 14px rgba(34, 211, 238, .25);
+      transition: .25s; cursor: pointer;
+    }
+    .event-card:hover { transform: translateY(-6px); box-shadow: 0 0 26px rgba(34, 211, 238, .7); }
+    .date-chip {
+      position: absolute; top: 12px; left: 12px; z-index: 2; padding: 2px 14px; border-radius: 14px;
+      font-weight: 600; background: rgba(5, 18, 50, .8); border: 1.5px solid var(--glass-border);
+    }
+    .event-art { height: 200px; position: relative; display: grid; place-items: center; }
+    .moon-big {
+      width: 150px; height: 150px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff, #bcd7f5 45%, #6c8fc4 100%);
+      box-shadow: 0 0 40px rgba(180, 210, 255, .8);
+    }
+    .jupiter {
+      width: 150px; height: 150px; border-radius: 50%;
+      background: repeating-linear-gradient(180deg, #f4e4c8 0 10px, #d58a4a 10px 22px, #f8efe0 22px 30px, #b9622a 30px 40px);
+      box-shadow: 0 0 30px rgba(251, 191, 36, .45), inset -14px -10px 30px rgba(0,0,0,.45);
+      position: relative;
+    }
+    .jupiter::after {
+      content: ""; position: absolute; left: 30%; top: 62%; width: 34px; height: 20px; border-radius: 50%; background: #a8431e;
+    }
+    .meteors { position: absolute; inset: 0; overflow: hidden; }
+    .meteor {
+      position: absolute; width: 90px; height: 3px; border-radius: 3px; transform: rotate(-35deg);
+      background: linear-gradient(90deg, transparent, #fff);
+      box-shadow: 0 0 10px #60a5fa; animation: shoot 2.4s infinite linear;
+    }
+    .meteor:nth-child(1) { top: 20%; left: 45%; }
+    .meteor:nth-child(2) { top: 40%; left: 20%; animation-delay: .6s; }
+    .meteor:nth-child(3) { top: 25%; left: 70%; animation-delay: 1.2s; }
+    .meteor:nth-child(4) { top: 55%; left: 50%; animation-delay: 1.8s; }
+    @keyframes shoot { 0% { opacity: 0; transform: translate(40px,-25px) rotate(-35deg); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-40px,25px) rotate(-35deg); } }
+    .mountain {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 70px;
+      background: linear-gradient(135deg, transparent 49%, #1e3a5f 50%) left/50% 100% no-repeat,
+                  linear-gradient(225deg, transparent 49%, #0f2a47 50%) right/60% 80% no-repeat;
+    }
+    .event-info { padding: 0 18px 16px; }
+    .event-info h5 { font-size: 1.5rem; font-weight: 800; margin: 0; }
+    .event-info .sub { color: #a5c4e8; }
+    .event-info .time { color: var(--cyan); font-weight: 600; font-size: 1.15rem; }
+
+    /* Quick stats */
+    .quick {
+      display: flex; align-items: center; gap: 14px; padding: 12px 16px; height: 100%;
+      background: var(--glass-dark); border: 2px solid var(--glass-border); border-radius: 20px;
+      box-shadow: inset 0 0 14px rgba(34, 211, 238, .12); cursor: pointer; transition: .2s;
+    }
+    .quick:hover { box-shadow: 0 0 20px rgba(34, 211, 238, .6); }
+    .quick .q-icon {
+      width: 60px; height: 60px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 1.7rem;
+      background: rgba(34, 211, 238, .12); border: 2px solid var(--glass-border);
+    }
+    .quick b { font-size: 1.2rem; display: block; }
+    .quick span { color: var(--cyan); font-size: 1.15rem; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20;
+      width: min(960px, calc(100% - 24px));
+      display: flex; justify-content: space-around; padding: 10px 8px;
+      background: rgba(6, 20, 56, .85); border: 2px solid var(--glass-border); border-radius: 36px;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 30px rgba(34, 211, 238, .4);
+    }
+    .bottom-nav a {
+      text-decoration: none; color: #7fb4e6; text-align: center; font-weight: 600; padding: 4px 14px; position: relative;
+      transition: .2s;
+    }
+    .bottom-nav a i { display: block; font-size: 1.8rem; line-height: 1.2; }
+    .bottom-nav a:hover { color: #fff; }
+    .bottom-nav a.active { color: var(--cyan); text-shadow: 0 0 12px rgba(34, 211, 238, .9); }
+    .bottom-nav a.active::after {
+      content: ""; position: absolute; left: 20%; right: 20%; bottom: -2px; height: 3px; border-radius: 3px; background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    @media (max-width: 767px) {
+      .app-shell { margin: 10px; padding: 14px; border-radius: 26px; }
+      .hello { font-size: 1.3rem; }
+      .avatar, .icon-circle { width: 52px; height: 52px; font-size: 1.3rem; }
+      .hero { padding: 20px; min-height: 380px; }
+      .hero h2 { font-size: 2.6rem; }
+      .hero-art { width: 100%; opacity: .45; }
+      .stats div { font-size: .8rem; padding: 4px 10px; }
+      .bottom-nav a { padding: 4px 6px; font-size: .8rem; }
+      .bottom-nav a i { font-size: 1.4rem; }
+      .quick { padding: 8px; gap: 8px; }
+      .quick .q-icon { width: 44px; height: 44px; font-size: 1.2rem; }
+      .quick b, .quick span { font-size: .9rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background layers -->
+  <div id="stars"></div>
+  <div class="bg-planet left"></div>
+  <div class="bg-planet right"></div>
+
+  <main class="app-shell">
+
+    <!-- Header -->
+    <header class="row align-items-center g-3 mb-3">
+      <div class="col-12 col-md-4 d-flex align-items-center gap-3">
+        <div class="avatar">S<span class="dot"></span></div>
+        <div>
+          <h1 class="hello">Hello Shruti</h1>
+          <div class="hello-sub"><i class="bi bi-stars"></i> Explore the Universe</div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-5 d-none d-md-block">
+        <div class="brand-mini">
+          <div><span class="logo">S</span><span class="name">SPJS<span>Logic</span></span></div>
+          <div class="tag">Astronomy Explorer</div>
+        </div>
+      </div>
+
+      <div class="col-md-3 d-none d-md-flex justify-content-end gap-3">
+        <div class="icon-circle" title="Notifications"><i class="bi bi-bell"></i><span class="badge-dot"></span></div>
+        <div class="avatar" style="width:64px;height:64px;font-size:1.6rem;">S</div>
+      </div>
+    </header>
+
+    <!-- Search -->
+    <section class="d-flex align-items-center gap-3 mb-4">
+      <div class="search-wrap">
+        <div class="s-icon"><i class="bi bi-search"></i></div>
+        <input type="text" id="searchInput" placeholder="Search planets, events, moons...">
+      </div>
+      <div class="icon-circle" title="Filters"><i class="bi bi-sliders"></i></div>
+    </section>
+
+    <!-- Tonight's sky -->
+    <section class="hero mb-4">
+      <div class="hero-art">
+        <div class="hero-saturn"></div>
+        <div class="hero-astro">🧑‍🚀</div>
+        <div class="hero-earth"></div>
+        <div class="hero-moon"></div>
+        <div class="trees">🌲🌲🌲</div>
+      </div>
+
+      <div class="position-relative" style="z-index:2;">
+        <span class="chip"><i class="bi bi-stars"></i> TONIGHT'S SKY</span>
+        <h2>Clear <span>Sky</span></h2>
+        <p class="lead mb-3">Perfect night for stargazing!</p>
+
+        <div class="stats">
+          <div><i class="bi bi-moon-fill"></i>Moon 78%</div>
+          <div><i class="bi bi-eye"></i>Visibility Excellent</div>
+          <div><i class="bi bi-thermometer-half"></i>22°C</div>
+        </div>
+        <div>
+          <a href="#" class="btn btn-view">View Tonight <span class="arrow"><i class="bi bi-arrow-right fs-4"></i></span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upcoming events -->
+    <section class="mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="section-title">Upcoming Events</h3>
+        <a href="#" class="see-all">See All <i class="bi bi-chevron-right"></i></a>
+      </div>
+
+      <div class="row g-3" id="eventsRow">
+        <div class="col-12 col-sm-4 event-col" data-name="wolf moon full moon">
+          <div class="event-card">
+            <span class="date-chip">Jan 24</span>
+            <div class="event-art"><div class="moon-big"></div></div>
+            <div class="event-info">
+              <h5>Wolf Moon</h5>
+              <div class="sub">Full Moon</div>
+              <div class="time"><i class="bi bi-calendar-event me-1"></i>7:30 PM</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-4 event-col" data-name="meteor shower geminids">
+          <div class="event-card">
+            <span class="date-chip">Feb 12</span>
+            <div class="event-art">
+              <div class="meteors"><i class="meteor"></i><i class="meteor"></i><i class="meteor"></i><i class="meteor"></i></div>
+              <div class="mountain"></div>
+            </div>
+            <div class="event-info">
+              <h5>Meteor Shower</h5>
+              <div class="sub">Geminids</div>
+              <div class="time"><i class="bi bi-calendar-event me-1"></i>10:00 PM</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-4 event-col" data-name="jupiter visible planet">
+          <div class="event-card">
+            <span class="date-chip">Feb 18</span>
+            <div class="event-art"><div class="jupiter"></div></div>
+            <div class="event-info">
+              <h5>Jupiter Visible</h5>
+              <div class="sub">Best Time 9 PM</div>
+              <div class="time"><i class="bi bi-eye me-1"></i>Look East</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick stats -->
+    <section class="row g-3">
+      <div class="col-4">
+        <div class="quick">
+          <div class="q-icon"><i class="bi bi-calendar3"></i></div>
+          <div><b>Events</b><span>12 Upcoming</span></div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="quick">
+          <div class="q-icon" style="color:#fbbf24;"><i class="bi bi-bell-fill"></i></div>
+          <div><b>Reminders</b><span>3 Active</span></div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="quick">
+          <div class="q-icon" style="color:#ec4899;"><i class="bi bi-heart-fill"></i></div>
+          <div><b>Favorites</b><span>8 Saved</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav" id="bottomNav">
+    <a href="#" class="active"><i class="bi bi-house-fill"></i>Home</a>
+    <a href="#"><i class="bi bi-calendar-event"></i>Events</a>
+    <a href="#"><i class="bi bi-calendar3"></i>Calendar</a>
+    <a href="#"><i class="bi bi-heart-fill"></i>Favorites</a>
+    <a href="#"><i class="bi bi-person-fill"></i>Profile</a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Twinkling stars
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 140; i++) {
+      const s = document.createElement('div');
+      const size = Math.random() * 2.5 + 0.5;
+      s.className = 'star';
+      s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;`;
+      starsEl.appendChild(s);
+    }
+
+    // Bottom nav active state
+    document.querySelectorAll('#bottomNav a').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelectorAll('#bottomNav a').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      });
+    });
+
+    // Live search filter for event cards
+    document.getElementById('searchInput').addEventListener('input', function () {
+      const q = this.value.toLowerCase().trim();
+      document.querySelectorAll('.event-col').forEach(col => {
+        col.style.display = col.dataset.name.includes(q) ? '' : 'none';
+      });
+    });
+  </script>
+</body>
+</html>
